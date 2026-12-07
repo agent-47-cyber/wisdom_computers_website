@@ -2,18 +2,18 @@
 
 /* Design tokens — see DESIGN.md ("warm workshop store"). Components use these names only. */
 @theme {
-  --color-bg: #ffffff;          /* Shopify gallery white */
-  --color-surface: #f5f5f5;     /* studio product well */
+  --color-bg: #f2f4f7;          /* cool electronics marketplace canvas */
+  --color-surface: #f7f8fa;     /* crisp product & icon well */
   --color-card: #ffffff;
-  --color-ink: #111111;
-  --color-muted: #666666;
-  --color-line: #e5e5e5;
+  --color-ink: #111827;
+  --color-muted: #5b6472;
+  --color-line: #e5e7eb;
   --color-brand: #ff6a00;       /* signature workshop orange */
-  --color-brand-strong: #e55f00;
+  --color-brand-strong: #ea580c;
   --color-accent: #c2410c;
   --color-accent-strong: #9a3412;
-  --color-accent-soft: #fff4ec;
-  --color-accent-ink: #111111;
+  --color-accent-soft: #fff3eb;
+  --color-accent-ink: #111827;
   --color-wa: #16a34a;          /* WhatsApp express buy */
   --color-wa-strong: #15803d;
   --color-wa-soft: #ecfdf3;
@@ -53,12 +53,12 @@ p { text-wrap: pretty; }
 
 /* Component classes live in a layer so Tailwind utilities (bg-ink, p-0…) can override them. */
 @layer components {
-/* Shopify retail card geometry */
+/* Electronics marketplace card geometry */
 .card {
   background: var(--color-card);
   border: 1px solid var(--color-line);
   border-radius: 12px;
-  box-shadow: none;
+  box-shadow: 0 1px 2px rgb(17 24 39 / .03);
   transition-property: translate, box-shadow, border-color;
   transition-duration: 180ms;
   transition-timing-function: var(--ease-out-quint);
@@ -66,8 +66,8 @@ p { text-wrap: pretty; }
 @media (hover: hover) {
   .card-hover:hover {
     translate: 0 -2px;
-    border-color: rgb(17 17 17 / .25);
-    box-shadow: 0 12px 30px -16px rgb(0 0 0 / .14);
+    border-color: rgb(17 24 39 / .22);
+    box-shadow: 0 10px 24px -14px rgb(17 24 39 / .16);
   }
 }
 

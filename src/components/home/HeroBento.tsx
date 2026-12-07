@@ -2,330 +2,424 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowRight, ChevronLeft, ChevronRight, GraduationCap, Laptop, MapPin, Printer } from "lucide-react";
+import {
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  GraduationCap,
+  MapPin,
+  Sparkles,
+  Wrench,
+} from "lucide-react";
 import { useCatalog, useQuickView } from "@/lib/store";
-import { categoryLabel, SITE, waLink } from "@/lib/site";
+import { CATEGORIES, categoryLabel, SITE, waLink } from "@/lib/site";
 import type { Product } from "@/lib/data";
 import { Count, Price } from "@/components/ui/price";
-import { WhatsAppIcon } from "@/components/ui/icons";
+import { CategoryIcon, WhatsAppIcon } from "@/components/ui/icons";
 import { ProductArt } from "@/components/shop/ProductArt";
 import { cn } from "@/lib/utils";
 
-const PILLARS = [
+const HERO_SLIDES = [
   {
-    id: "pillar-classes",
-    badge: "Classes & Typing Center",
-    title: "RS-CIT, Tally & Typing",
-    spec: "RS-CIT · Tally with GST · Hindi & English Typing · Advanced Excel · MS Office · DCA · C/C++ · AutoCAD",
-    tagLeft: "Batches",
-    valLeft: "Regular & crash",
-    tagRight: "Timings",
-    valRight: "Morning to evening",
-    icon: GraduationCap,
-    ctaLabel: "Find your course",
-    href: "/#workshop-tools",
-    external: false,
+    id: "storefront",
+    image: "/studio/hero-storefront.jpg",
+    alt: "Wisdom Computers storefront in Pratap Nagar, Jaipur",
+    badge: "PRATAP NAGAR · JAIPUR",
+    title: "Laptops, Custom PCs & Computer Classes.",
+    desc: "New & refurbished hardware inspected at our counter, plus RS-CIT, Tally with GST & Typing batches.",
+    ctaLabel: "Shop All Stock",
+    ctaHref: "/products/",
+    secondaryLabel: "Visit Store",
+    secondaryHref: "/#visit",
   },
   {
-    id: "pillar-sales-repair",
-    badge: "Sales & Repair Desk",
-    title: "Laptops, PCs & Repairs",
-    spec: "New & refurbished laptops, desktops, accessories, plus in-store & onsite repairs",
-    tagLeft: "Service",
-    valLeft: "In-store & onsite",
-    tagRight: "Payments",
-    valRight: "UPI · Card · NFC",
-    icon: Laptop,
-    ctaLabel: "Ask today's stock",
-    href: waLink(`Hi ${SITE.name}, what laptops/desktops are available today?`),
-    external: true,
+    id: "hardware",
+    image: "/studio/banner-custom-pc.jpg",
+    alt: "Custom PC build and repair bench at Wisdom Computers",
+    badge: "SALES & REPAIR DESK",
+    title: "Custom Builds, SSD Upgrades & Repairs.",
+    desc: "Desktop rigs, laptop servicing, RAM/SSD boosts, and peripherals tested before you pay.",
+    ctaLabel: "Browse Desktops",
+    ctaHref: "/products/?c=desktop",
+    secondaryLabel: "Book Repair",
+    secondaryHref: "/#workshop-tools",
   },
   {
-    id: "pillar-jobwork",
-    badge: "Counter Job Work",
-    title: "Printing, Toner & Forms",
-    spec: "Color & B/W printouts, toner refilling, govt & exam online form filling, and typing work",
-    tagLeft: "Walk-in",
-    valLeft: "Kumbha Marg, Sec 8",
-    tagRight: "Open",
-    valRight: "Mon–Sat, 8 am–9 pm",
-    icon: Printer,
-    ctaLabel: "Ask at counter",
-    href: waLink(`Hi ${SITE.name}, I need help with printing / toner refill / online form filling.`),
-    external: true,
+    id: "classes",
+    image: "/studio/banner-classes.jpg",
+    alt: "Computer classes and typing lab at Wisdom Computers",
+    badge: "RS-CIT · TALLY · TYPING",
+    title: "Practical Computer Classes, Morning to Evening.",
+    desc: "Learn RS-CIT, Tally Prime with GST, Hindi & English Typing, Advanced Excel, and C/C++.",
+    ctaLabel: "Explore Courses",
+    ctaHref: "/courses/",
+    secondaryLabel: "Pick a Batch",
+    secondaryHref: "/#workshop-tools",
   },
 ] as const;
 
 /** Featured first, then newest in stock. */
 function useSpotlight(products: Product[] | null) {
   return useMemo(() => {
-    const inStock = (products ?? []).filter((p) => p.in_stock);
-    const byNew = (a: Product, b: Product) => (b.created_at ?? "").localeCompare(a.created_at ?? "");
-    return [...inStock.filter((p) => p.featured), ...inStock.filter((p) => !p.featured).sort(byNew)].slice(0, 6);
+    if (!products) return [];
+    const inStock = products.filter((p) => p.in_stock);
+    const pool = inStock.length ? inStock : products;
+    return [...pool].sort((a, b) => Number(b.featured) - Number(a.featured)).slice(0, 4);
   }, [products]);
 }
 
-const EASE = [0.22, 1, 0.36, 1] as const;
-
 export default function HeroBento() {
   const { products, courses } = useCatalog();
-  const openProduct = useQuickView((s) => s.open);
   const spotlight = useSpotlight(products);
-  const inStock = (products ?? []).filter((p) => p.in_stock);
+  const openQuick = useQuickView((s) => s.open);
+  const reduceMotion = useReducedMotion();
 
-  const hasProducts = spotlight.length > 0;
-  const totalSlides = hasProducts ? spotlight.length : PILLARS.length;
-  const [i, setI] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const reduce = useReducedMotion();
+  const [slideIdx, setSlideIdx] = useState(0);
+  const [spotIdx, setSpotIdx] = useState(0);
 
   useEffect(() => {
-    if (totalSlides < 2 || paused || reduce) return;
-    const t = setInterval(() => setI((x) => (x + 1) % totalSlides), 5000);
+    if (reduceMotion) return;
+    const t = setInterval(() => {
+      setSlideIdx((i) => (i + 1) % HERO_SLIDES.length);
+    }, 6500);
     return () => clearInterval(t);
-  }, [totalSlides, paused, reduce]);
+  }, [reduceMotion]);
 
-  const curProduct = hasProducts ? spotlight[i % spotlight.length] : null;
-  const curPillar = !hasProducts ? PILLARS[i % PILLARS.length] : null;
-  const firstSpec = curProduct?.specs?.split(/·|,/)[0]?.trim();
+  const slide = HERO_SLIDES[slideIdx];
+  const curProduct = spotlight[spotIdx % Math.max(spotlight.length, 1)];
 
   return (
-    <section className="relative overflow-hidden bg-ink text-white">
-      {/* Full-bleed Studio Hardware Hero Backdrop with Framer Motion settle */}
-      <motion.img
-        src="/studio/hero-storefront.jpg"
-        alt="Wisdom Computers flagship hardware desk"
-        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
-        initial={reduce ? false : { scale: 1.06 }}
-        animate={{ scale: 1 }}
-        transition={{ duration: 1.1, ease: EASE }}
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0d0d0d]/92 via-[#0d0d0d]/68 to-[#0d0d0d]/25"
-      />
-
-      <div className="wrap relative z-10 grid min-h-[560px] items-end gap-10 py-14 lg:min-h-[640px] lg:grid-cols-12 lg:py-20">
-        {/* Left Staggered Framer Motion Commerce Copy */}
-        <motion.div
-          className="flex flex-col lg:col-span-7"
-          initial={reduce ? false : "hidden"}
-          animate="show"
-          variants={{
-            hidden: {},
-            show: { transition: { staggerChildren: 0.08 } },
-          }}
-        >
-          <motion.div
-            variants={{
-              hidden: { opacity: 0, y: 12 },
-              show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: EASE } },
-            }}
-          >
-            <a
-              href={SITE.mapsUrl}
-              target="_blank"
-              rel="noopener"
-              className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1 text-[11.5px] font-medium uppercase tracking-[0.12em] text-white backdrop-blur-md transition-colors hover:bg-white/20"
-            >
-              <MapPin className="h-3.5 w-3.5 text-brand" />
-              <span>Kumbha Marg · Pratap Nagar</span>
-            </a>
-          </motion.div>
-
-          <motion.h1
-            className="mt-5 max-w-2xl text-[clamp(2.5rem,5vw,4.25rem)] font-semibold leading-[1.02] tracking-[-0.035em] text-white"
-            variants={{
-              hidden: { opacity: 0, y: 16 },
-              show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE } },
-            }}
-          >
-            Hardware built to last. Skills built to hire.
-          </motion.h1>
-
-          <motion.p
-            className="mt-4 max-w-lg text-[16px] leading-relaxed text-white/80"
-            variants={{
-              hidden: { opacity: 0, y: 14 },
-              show: { opacity: 1, y: 0, transition: { duration: 0.55, ease: EASE } },
-            }}
-          >
-            New &amp; refurbished laptops, custom PC builds, in-store repairs, plus RS-CIT, Tally with GST, and typing classes in Jaipur.
-          </motion.p>
-
-          <motion.div
-            className="mt-8 flex flex-wrap items-center gap-3"
-            variants={{
-              hidden: { opacity: 0, y: 12 },
-              show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: EASE } },
-            }}
-          >
-            <Link
-              href="/products/"
-              className="inline-flex h-12 items-center gap-2 rounded-lg bg-white px-6 text-[14.5px] font-semibold text-ink transition-[scale,background-color] duration-150 hover:bg-surface active:scale-[0.97]"
-            >
-              Shop Computers <ArrowRight className="h-4 w-4" />
-            </Link>
+    <section className="wrap py-5 md:py-6">
+      <div className="grid gap-4 lg:grid-cols-[235px_minmax(0,1fr)_280px]">
+        {/* Left Column: Departments Sidebar (Desktop) */}
+        <aside className="hidden overflow-hidden rounded-xl border border-line bg-white lg:flex lg:flex-col">
+          <div className="border-b border-line bg-surface px-4 py-3">
+            <p className="text-[11px] font-bold tracking-[0.09em] text-ink uppercase">
+              Departments
+            </p>
+          </div>
+          <nav className="flex flex-1 flex-col divide-y divide-line/60 p-1.5" aria-label="Departments">
+            {CATEGORIES.map((c) => (
+              <Link
+                key={c.id}
+                href={`/products/?c=${c.id}`}
+                className="group flex items-center justify-between rounded-lg px-2.5 py-2 text-[13px] font-medium text-ink/85 transition-colors hover:bg-surface hover:text-brand"
+              >
+                <span className="flex items-center gap-2.5">
+                  <CategoryIcon category={c.id} className="h-4 w-4 text-muted transition-colors group-hover:text-brand" />
+                  <span>{c.label}</span>
+                </span>
+                <ChevronRight className="h-3.5 w-3.5 text-muted/60 transition-transform group-hover:translate-x-0.5 group-hover:text-brand" />
+              </Link>
+            ))}
             <Link
               href="/courses/"
-              className="inline-flex h-12 items-center gap-2 rounded-lg border border-white/30 bg-white/10 px-6 text-[14.5px] font-medium text-white backdrop-blur-md transition-[scale,background-color] duration-150 hover:bg-white/20 active:scale-[0.97]"
+              className="group flex items-center justify-between rounded-lg px-2.5 py-2 text-[13px] font-medium text-ink/85 transition-colors hover:bg-surface hover:text-brand"
             >
-              Explore Classes
+              <span className="flex items-center gap-2.5">
+                <GraduationCap className="h-4 w-4 text-muted transition-colors group-hover:text-brand" />
+                <span>Computer Classes</span>
+              </span>
+              <ChevronRight className="h-3.5 w-3.5 text-muted/60 transition-transform group-hover:translate-x-0.5 group-hover:text-brand" />
             </Link>
-          </motion.div>
-
-          <motion.div
-            className="mt-10 flex flex-wrap gap-8 border-t border-white/15 pt-5 text-white"
-            variants={{
-              hidden: { opacity: 0, y: 10 },
-              show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: EASE } },
-            }}
-          >
-            <div>
-              <p className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-white/60">Courses</p>
-              <p className="mt-1 text-[24px] font-semibold leading-none tabular">
-                <Count value={courses?.length ?? 8} />
-              </p>
-            </div>
-            <div className="border-l border-white/15 pl-8">
-              <p className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-white/60">Shelf Stock</p>
-              <p className="mt-1 text-[24px] font-semibold leading-none tabular">
-                {products ? (inStock.length > 0 ? <Count value={inStock.length} /> : "Daily") : "—"}
-              </p>
-            </div>
-            <div className="border-l border-white/15 pl-8">
-              <p className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-white/60">Counter Hours</p>
-              <p className="mt-1 text-[24px] font-semibold leading-none tabular">8 am – 9 pm</p>
-            </div>
-          </motion.div>
-        </motion.div>
-
-        {/* Right Floating 21st.dev Commerce Spotlight Card */}
-        <motion.div
-          className="w-full max-w-[390px] rounded-xl bg-white p-5 text-ink shadow-2xl lg:col-span-5 lg:justify-self-end"
-          initial={reduce ? false : { opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.65, delay: 0.15, ease: EASE }}
-          onMouseEnter={() => setPaused(true)}
-          onMouseLeave={() => setPaused(false)}
-        >
-          <div className="flex items-center justify-between border-b border-line pb-3">
-            <span className="inline-flex items-center gap-2 font-mono text-[10.5px] font-semibold uppercase tracking-[0.1em] text-accent">
-              <span className="h-1.5 w-1.5 rounded-full bg-brand" aria-hidden="true" />
-              {curProduct ? categoryLabel(curProduct.category) : curPillar?.badge}
-            </span>
-            <span className="font-mono text-[11px] font-medium text-muted tabular">
-              {String((i % totalSlides) + 1).padStart(2, "0")} / {String(totalSlides).padStart(2, "0")}
+            <Link
+              href="/#services"
+              className="group flex items-center justify-between rounded-lg px-2.5 py-2 text-[13px] font-medium text-ink/85 transition-colors hover:bg-surface hover:text-brand"
+            >
+              <span className="flex items-center gap-2.5">
+                <Wrench className="h-4 w-4 text-muted transition-colors group-hover:text-brand" />
+                <span>Repairs &amp; Job Work</span>
+              </span>
+              <ChevronRight className="h-3.5 w-3.5 text-muted/60 transition-transform group-hover:translate-x-0.5 group-hover:text-brand" />
+            </Link>
+          </nav>
+          <div className="border-t border-line bg-surface/60 px-4 py-2.5 text-[11px] text-muted">
+            <span className="inline-flex items-center gap-1.5">
+              <MapPin className="h-3.5 w-3.5 text-brand" />
+              Kumbha Marg, Sec 8
             </span>
           </div>
+        </aside>
 
-          <div className="my-4 min-h-[210px] flex items-center" aria-live="polite">
-            <AnimatePresence mode="wait" initial={false}>
-              {curProduct ? (
-                <motion.button
-                  key={curProduct.id}
-                  onClick={() => openProduct(curProduct.id)}
-                  aria-label={`Open ${curProduct.name}`}
-                  className="group flex w-full flex-col text-left"
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10, transition: { duration: 0.15 } }}
-                  transition={{ type: "spring", bounce: 0, duration: 0.4 }}
-                >
-                  <div className="w-full overflow-hidden rounded-lg bg-surface p-3">
-                    <ProductArt
-                      src={curProduct.images[0]}
-                      category={curProduct.category}
-                      alt={curProduct.name}
-                      contain
-                      priority
-                      className="mx-auto aspect-[16/10] w-full !bg-none [&_img]:transition-transform [&_img]:duration-300 group-hover:[&_img]:scale-[1.03]"
-                      iconClassName="h-20 w-20 text-ink/80"
-                    />
-                  </div>
-                  <p className="mt-3 line-clamp-1 text-[17px] font-semibold tracking-tight text-ink">{curProduct.name}</p>
-                  <p className="mt-0.5 line-clamp-1 text-[13px] text-muted">
-                    {firstSpec ? `${firstSpec} · ` : ""}
-                    <Price value={curProduct.price} ask="Ask price" className="font-semibold text-accent" />
+        {/* Center Column: Hero Slider + 2 Mini Promo Cards */}
+        <div className="flex min-w-0 flex-col gap-4">
+          <div className="relative min-h-[300px] overflow-hidden rounded-xl border border-line bg-ink text-white sm:min-h-[330px]">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={slide.id}
+                initial={reduceMotion ? { opacity: 1 } : { opacity: 0.4, scale: 1.01 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={reduceMotion ? { opacity: 0 } : { opacity: 0.35 }}
+                transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                className="relative flex min-h-[300px] flex-col justify-between p-6 sm:min-h-[330px] sm:p-8"
+              >
+                <img
+                  src={slide.image}
+                  alt={slide.alt}
+                  className="absolute inset-0 h-full w-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-r from-[#0b111d]/92 via-[#0b111d]/70 to-[#0b111d]/25" />
+
+                <div className="relative z-10 max-w-lg">
+                  <span className="inline-flex items-center gap-1.5 rounded-md bg-brand px-2.5 py-1 text-[10.5px] font-bold tracking-[0.08em] text-white uppercase">
+                    {slide.badge}
+                  </span>
+                  <h1 className="mt-3 text-[26px] font-extrabold leading-[1.12] tracking-[-0.025em] text-white sm:text-[34px]">
+                    {slide.title}
+                  </h1>
+                  <p className="mt-2.5 max-w-md text-[13.5px] leading-relaxed text-white/85 sm:text-[14.5px]">
+                    {slide.desc}
                   </p>
-                </motion.button>
-              ) : curPillar ? (
-                <motion.div
-                  key={curPillar.id}
-                  className="w-full space-y-4"
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10, transition: { duration: 0.15 } }}
-                  transition={{ type: "spring", bounce: 0, duration: 0.4 }}
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-surface text-accent">
-                      <curPillar.icon className="h-5 w-5" strokeWidth={1.8} />
-                    </div>
-                    <h2 className="text-[20px] font-semibold leading-tight tracking-tight text-ink">{curPillar.title}</h2>
+                </div>
+
+                <div className="relative z-10 mt-6 flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <Link
+                      href={slide.ctaHref}
+                      className="inline-flex h-10 items-center gap-2 rounded-lg bg-brand px-4 text-[13px] font-semibold text-white transition-colors hover:bg-brand-strong"
+                    >
+                      <span>{slide.ctaLabel}</span>
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
+                    <Link
+                      href={slide.secondaryHref}
+                      className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-white/30 bg-white/10 px-4 text-[13px] font-semibold text-white backdrop-blur-xs transition-colors hover:bg-white/20"
+                    >
+                      <span>{slide.secondaryLabel}</span>
+                    </Link>
                   </div>
-                  <p className="text-[13.5px] leading-relaxed text-muted">{curPillar.spec}</p>
-                  <div className="grid grid-cols-2 gap-3 rounded-lg bg-surface p-3">
-                    <div>
-                      <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted">{curPillar.tagLeft}</p>
-                      <p className="mt-0.5 truncate text-[12.5px] font-semibold text-ink">{curPillar.valLeft}</p>
+
+                  {/* Slider Dots & Prev/Next */}
+                  <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-1.5 rounded-full bg-black/35 px-2.5 py-1.5 backdrop-blur-xs">
+                      {HERO_SLIDES.map((s, idx) => (
+                        <button
+                          key={s.id}
+                          type="button"
+                          onClick={() => setSlideIdx(idx)}
+                          aria-label={`Slide ${idx + 1}: ${s.title}`}
+                          className={cn(
+                            "h-2 rounded-full transition-all",
+                            idx === slideIdx ? "w-5 bg-brand" : "w-2 bg-white/45 hover:bg-white/75"
+                          )}
+                        />
+                      ))}
                     </div>
-                    <div className="border-l border-line pl-3">
-                      <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted">{curPillar.tagRight}</p>
-                      <p className="mt-0.5 truncate text-[12.5px] font-semibold text-accent">{curPillar.valRight}</p>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setSlideIdx((i) => (i - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)}
+                      aria-label="Previous slide"
+                      className="grid h-8 w-8 place-items-center rounded-lg border border-white/25 bg-black/35 text-white backdrop-blur-xs transition-colors hover:bg-black/55"
+                    >
+                      <ChevronLeft className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSlideIdx((i) => (i + 1) % HERO_SLIDES.length)}
+                      aria-label="Next slide"
+                      className="grid h-8 w-8 place-items-center rounded-lg border border-white/25 bg-black/35 text-white backdrop-blur-xs transition-colors hover:bg-black/55"
+                    >
+                      <ChevronRight className="h-4 w-4" />
+                    </button>
                   </div>
-                </motion.div>
-              ) : null}
+                </div>
+              </motion.div>
             </AnimatePresence>
           </div>
 
-          <div className="flex items-center justify-between gap-2 border-t border-line pt-3.5">
-            {curProduct ? (
-              <button
-                onClick={() => openProduct(curProduct.id)}
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-ink px-4 text-[13px] font-semibold text-white transition-transform hover:bg-ink/85 active:scale-[0.97]"
-              >
-                View Specs
-              </button>
-            ) : curPillar?.external ? (
-              <a
-                href={curPillar.href}
-                target="_blank"
-                rel="noopener"
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-wa px-4 text-[13px] font-semibold text-white transition-transform hover:bg-wa-strong active:scale-[0.97]"
-              >
-                <WhatsAppIcon className="h-3.5 w-3.5" /> {curPillar.ctaLabel}
-              </a>
-            ) : curPillar ? (
+          {/* Mobile/Tablet Department Pills */}
+          <div className="flex gap-2 overflow-x-auto pb-1 lg:hidden">
+            {CATEGORIES.map((c) => (
               <Link
-                href={curPillar.href}
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-ink px-4 text-[13px] font-semibold text-white transition-transform hover:bg-ink/85 active:scale-[0.97]"
+                key={c.id}
+                href={`/products/?c=${c.id}`}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-line bg-white px-3 py-2 text-[12.5px] font-medium text-ink transition-colors hover:border-ink/25"
               >
-                {curPillar.ctaLabel}
+                <CategoryIcon category={c.id} className="h-3.5 w-3.5 text-brand" />
+                <span>{c.label}</span>
               </Link>
-            ) : null}
-
-            {totalSlides > 1 && (
-              <div className="flex items-center gap-1">
-                <button
-                  onClick={() => setI((i - 1 + totalSlides) % totalSlides)}
-                  aria-label="Previous highlight"
-                  className="grid h-8 w-8 place-items-center rounded-lg border border-line text-ink transition-colors hover:bg-surface"
-                >
-                  <ChevronLeft className="h-4 w-4" />
-                </button>
-                <button
-                  onClick={() => setI((i + 1) % totalSlides)}
-                  aria-label="Next highlight"
-                  className="grid h-8 w-8 place-items-center rounded-lg border border-line text-ink transition-colors hover:bg-surface"
-                >
-                  <ChevronRight className="h-4 w-4" />
-                </button>
-              </div>
-            )}
+            ))}
           </div>
-        </motion.div>
+
+          {/* 2 Mini Horizontal Promo Cards */}
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Link
+              href="/products/?c=laptop"
+              className="group flex items-center justify-between gap-3 rounded-xl border border-line bg-white p-4 transition-all hover:border-ink/25 hover:shadow-sm"
+            >
+              <div className="min-w-0">
+                <p className="text-[10.5px] font-bold tracking-[0.08em] text-brand uppercase">
+                  New &amp; Refurbished
+                </p>
+                <h2 className="mt-1 text-[16px] font-bold tracking-[-0.015em] text-ink">
+                  Business Laptops
+                </h2>
+                <span className="mt-2 inline-flex items-center gap-1 text-[12.5px] font-semibold text-ink/80 group-hover:text-brand">
+                  Shop Laptops <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                </span>
+              </div>
+              <div className="h-20 w-24 shrink-0 overflow-hidden rounded-lg border border-line bg-surface">
+                <img
+                  src="/studio/banner-laptops.jpg"
+                  alt="Business laptops at Wisdom Computers"
+                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                />
+              </div>
+            </Link>
+
+            <Link
+              href="/products/?c=desktop"
+              className="group flex items-center justify-between gap-3 rounded-xl border border-ink bg-ink p-4 text-white transition-all hover:bg-ink/95"
+            >
+              <div className="min-w-0">
+                <p className="text-[10.5px] font-bold tracking-[0.08em] text-brand uppercase">
+                  Work &amp; Study Rigs
+                </p>
+                <h2 className="mt-1 text-[16px] font-bold tracking-[-0.015em] text-white">
+                  Custom Build PCs
+                </h2>
+                <span className="mt-2 inline-flex items-center gap-1 text-[12.5px] font-semibold text-white/85 group-hover:text-brand">
+                  Browse Desktops <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                </span>
+              </div>
+              <div className="h-20 w-24 shrink-0 overflow-hidden rounded-lg border border-white/15 bg-white/10">
+                <img
+                  src="/studio/banner-custom-pc.jpg"
+                  alt="Custom build PCs at Wisdom Computers"
+                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                />
+              </div>
+            </Link>
+          </div>
+        </div>
+
+        {/* Right Column: 2 Stacked Spotlight / Quick Desk Cards */}
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+          {/* Top Card: Live Product Spotlight OR Computer Classes Fallback */}
+          {curProduct ? (
+            <div className="flex flex-col justify-between rounded-xl border border-line bg-white p-4">
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-[10.5px] font-bold tracking-[0.08em] text-wa-ink uppercase">
+                  <span className="h-1.5 w-1.5 rounded-full bg-wa" />
+                  In Stock Now
+                </span>
+                {spotlight.length > 1 && (
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => setSpotIdx((i) => (i - 1 + spotlight.length) % spotlight.length)}
+                      aria-label="Previous featured item"
+                      className="grid h-6 w-6 place-items-center rounded border border-line text-muted hover:text-ink"
+                    >
+                      <ChevronLeft className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSpotIdx((i) => (i + 1) % spotlight.length)}
+                      aria-label="Next featured item"
+                      className="grid h-6 w-6 place-items-center rounded border border-line text-muted hover:text-ink"
+                    >
+                      <ChevronRight className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => openQuick(curProduct.id)}
+                className="my-3 grid h-36 overflow-hidden rounded-lg bg-surface p-2 transition-colors hover:bg-surface/80"
+              >
+                <ProductArt src={curProduct.images[0]} category={curProduct.category} className="h-full w-full" />
+              </button>
+
+              <div>
+                <p className="text-[11px] font-medium text-muted">
+                  {categoryLabel(curProduct.category)}
+                </p>
+                <h3 className="mt-0.5 line-clamp-1 text-[14.5px] font-bold text-ink">
+                  {curProduct.name}
+                </h3>
+                <div className="mt-2 flex items-center justify-between gap-2">
+                  <Price value={curProduct.price} className="text-[17px] font-extrabold text-ink" />
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => openQuick(curProduct.id)}
+                      className="rounded-lg border border-line px-2.5 py-1.5 text-[12px] font-semibold text-ink hover:bg-surface"
+                    >
+                      Specs
+                    </button>
+                    <a
+                      href={waLink(`Hi ${SITE.name}, is ${curProduct.name} available?`)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 rounded-lg bg-wa px-2.5 py-1.5 text-[12px] font-semibold text-white hover:bg-wa-strong"
+                    >
+                      <WhatsAppIcon className="h-3 w-3" />
+                      Buy
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="flex flex-col justify-between rounded-xl border border-line bg-white p-4">
+              <div>
+                <div className="flex items-center justify-between">
+                  <span className="text-[10.5px] font-bold tracking-[0.08em] text-brand uppercase">
+                    Computer Classes
+                  </span>
+                  <GraduationCap className="h-4 w-4 text-brand" />
+                </div>
+                <div className="mt-3 flex items-baseline gap-2">
+                  <span className="text-[30px] font-extrabold tracking-tight text-ink tabular-nums">
+                    <Count value={courses?.length ?? 8} />+
+                  </span>
+                  <span className="text-[12.5px] font-medium text-muted">Career tracks</span>
+                </div>
+                <p className="mt-1.5 text-[13px] leading-snug text-muted">
+                  RS-CIT, Tally with GST, Hindi &amp; English Typing, Advanced Excel &amp; C/C++.
+                </p>
+              </div>
+              <div className="mt-4 flex items-center justify-between border-t border-line pt-3">
+                <span className="text-[11.5px] font-medium text-ink">Morning – Evening</span>
+                <Link
+                  href="/courses/"
+                  className="inline-flex items-center gap-1 text-[12.5px] font-bold text-brand hover:underline"
+                >
+                  Browse Courses <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+            </div>
+          )}
+
+          {/* Bottom Card: Brand-Orange Quick Desk */}
+          <Link
+            href="/#workshop-tools"
+            className="group flex flex-col justify-between rounded-xl bg-brand p-4 text-white transition-colors hover:bg-brand-strong"
+          >
+            <div>
+              <div className="flex items-center justify-between">
+                <span className="inline-flex items-center gap-1.5 rounded bg-white/20 px-2 py-0.5 text-[10px] font-bold tracking-[0.08em] uppercase">
+                  <Sparkles className="h-3 w-3" />
+                  Quick Desk · 10 Sec
+                </span>
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+              </div>
+              <h3 className="mt-3 text-[17px] font-extrabold leading-tight tracking-[-0.015em]">
+                Pick a Course Batch or Book Counter Service
+              </h3>
+              <p className="mt-1.5 text-[12.5px] leading-relaxed text-white/90">
+                Choose your timing or repair/print job and send a ready-filled message on WhatsApp.
+              </p>
+            </div>
+            <div className="mt-4 inline-flex items-center gap-1.5 text-[12.5px] font-bold text-white">
+              <span>Open Quick Desk</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </div>
+          </Link>
+        </div>
       </div>
     </section>
   );

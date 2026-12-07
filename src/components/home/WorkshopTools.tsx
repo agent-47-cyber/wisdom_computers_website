@@ -59,16 +59,18 @@ export default function WorkshopTools() {
   const counterMessage = `Hi ${SITE.name}, I need help with ${serviceId}.\n• Requirement: ${picked.join(", ")}\nPlease share details / estimate.`;
 
   return (
-    <section id="workshop-tools" className="scroll-mt-24 border-y border-line bg-surface py-16 md:py-20">
-      <div className="wrap">
-        <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <section id="workshop-tools" className="wrap scroll-mt-24 pb-5">
+      <div className="overflow-hidden rounded-xl border border-line bg-white">
+        <div className="flex flex-col gap-4 bg-brand px-5 py-4 text-white sm:flex-row sm:items-center sm:justify-between md:px-6">
           <div className="max-w-2xl">
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-accent">Quick Counter Desk</p>
-            <h2 className="mt-1.5 text-[28px] font-semibold leading-[1.08] tracking-tight text-ink md:text-[38px]">Find a course batch or message the counter in 10 seconds.</h2>
+            <p className="font-mono text-[10.5px] font-bold uppercase tracking-[0.12em] text-white/90">Quick Counter Desk</p>
+            <h2 className="mt-0.5 text-[20px] font-bold leading-tight tracking-tight text-white md:text-[24px]">
+              Find a course batch or message the counter in 10 seconds.
+            </h2>
           </div>
 
           <LayoutGroup id="workshop-mode">
-            <div className="inline-flex w-fit rounded-lg border border-line bg-white p-1" role="tablist" aria-label="Quick desk tool">
+            <div className="inline-flex w-fit shrink-0 rounded-lg bg-black/15 p-1 backdrop-blur-xs" role="tablist" aria-label="Quick desk tool">
               {[
                 { id: "course" as const, label: "Course & Batch Finder", Icon: GraduationCap },
                 { id: "counter" as const, label: "Repair · Sales · Forms", Icon: Wrench },
@@ -79,14 +81,14 @@ export default function WorkshopTools() {
                   aria-selected={mode === id}
                   onClick={() => setMode(id)}
                   className={cn(
-                    "relative inline-flex h-9 items-center gap-2 rounded-md px-3.5 text-[13.5px] font-medium transition-colors",
-                    mode === id ? "text-white" : "text-ink/70 hover:text-ink"
+                    "relative inline-flex h-9 items-center gap-2 rounded-md px-3.5 text-[13px] font-semibold transition-colors",
+                    mode === id ? "text-ink" : "text-white/90 hover:text-white"
                   )}
                 >
                   {mode === id && (
                     <motion.span
                       layoutId="ws-pill"
-                      className="absolute inset-0 rounded-md bg-ink"
+                      className="absolute inset-0 rounded-md bg-white shadow-xs"
                       transition={{ type: "spring", bounce: 0, duration: 0.35 }}
                     />
                   )}
@@ -98,7 +100,7 @@ export default function WorkshopTools() {
           </LayoutGroup>
         </div>
 
-        <div className="grid gap-6 rounded-xl border border-line bg-white p-5 md:p-7 lg:grid-cols-[1.25fr_0.95fr]">
+        <div className="grid gap-6 p-5 md:p-6 lg:grid-cols-[1.25fr_0.95fr]">
         {/* Left interactive controls */}
         {mode === "course" ? (
           <div className="space-y-6">
@@ -263,7 +265,7 @@ export default function WorkshopTools() {
             </p>
           </div>
         </div>
-      </div>
+        </div>
       </div>
     </section>
   );
