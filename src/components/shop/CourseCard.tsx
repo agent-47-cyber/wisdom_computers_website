@@ -8,7 +8,6 @@ import { ArrowChip, Button, buttonVariants } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
 import { ResponsiveModal } from "@/components/ui/responsive-modal";
 import { WhatsAppIcon } from "@/components/ui/icons";
-import { MagicCard } from "@/components/magic/effects";
 import { cn } from "@/lib/utils";
 
 const SLOTS = ["Morning", "Afternoon", "Evening"] as const;
@@ -19,28 +18,26 @@ export default function CourseCard({ c, index }: { c: Course; index?: number }) 
   const groupLabel = COURSE_GROUPS.find((g) => g.id === groupId)?.label ?? "Course";
   return (
     <>
-      <MagicCard className="card card-hover h-full p-6">
-        <article className="flex h-full flex-col">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              {index != null && <span className="font-mono text-[12px] text-muted">{String(index + 1).padStart(2, "0")}</span>}
-              <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-[11.5px] font-medium text-accent-strong">{groupLabel}</span>
-            </div>
-            <span className="text-right text-[15px] font-medium">
-              <Price value={c.fee} ask="Fee on WhatsApp" className={c.fee == null ? "text-muted font-normal text-[13px]" : ""} />
-            </span>
+      <article className="card card-hover flex h-full flex-col p-6">
+        <div className="flex items-center justify-between gap-3 border-b border-line pb-4">
+          <div className="flex items-center gap-2">
+            {index != null && <span className="font-mono text-[11.5px] font-semibold text-muted">{String(index + 1).padStart(2, "0")}</span>}
+            <span className="rounded-md border border-line bg-surface px-2 py-0.5 font-mono text-[10.5px] uppercase tracking-[0.06em] text-accent-strong">{groupLabel}</span>
           </div>
-          <h3 className="mt-6 text-[25px] leading-[1.1] tracking-tight">{c.name}</h3>
-          {c.description && <p className="mt-2 text-[14.5px] leading-relaxed text-muted">{c.description}</p>}
-          <ul className="mb-6 mt-5 space-y-2 text-[14px]">
-            {c.exam_for && <li className="flex gap-2.5"><Target className="mt-0.5 h-4 w-4 shrink-0 text-accent" strokeWidth={1.75} aria-hidden="true" />{c.exam_for}</li>}
-            {c.duration && <li className="flex gap-2.5"><Clock className="mt-0.5 h-4 w-4 shrink-0 text-accent" strokeWidth={1.75} aria-hidden="true" />{c.duration}{c.batch_timings ? ` · ${c.batch_timings}` : ""}</li>}
-          </ul>
-          <Button variant="brand" className="mt-auto w-full justify-between pr-1.5" onClick={() => setOpen(true)}>
-            Ask about the next batch <ArrowChip className="h-8 w-8" />
-          </Button>
-        </article>
-      </MagicCard>
+          <span className="text-right text-[14.5px] font-semibold text-ink">
+            <Price value={c.fee} ask="Fee on WhatsApp" className={c.fee == null ? "text-muted font-normal text-[12.5px]" : ""} />
+          </span>
+        </div>
+        <h3 className="mt-5 text-[23px] font-medium leading-[1.12] tracking-tight text-ink">{c.name}</h3>
+        {c.description && <p className="mt-2 text-[14.5px] leading-relaxed text-muted">{c.description}</p>}
+        <ul className="mb-6 mt-5 space-y-2 text-[13.5px] text-ink/90">
+          {c.exam_for && <li className="flex gap-2.5"><Target className="mt-0.5 h-4 w-4 shrink-0 text-accent" strokeWidth={1.75} aria-hidden="true" />{c.exam_for}</li>}
+          {c.duration && <li className="flex gap-2.5"><Clock className="mt-0.5 h-4 w-4 shrink-0 text-accent" strokeWidth={1.75} aria-hidden="true" />{c.duration}{c.batch_timings ? ` · ${c.batch_timings}` : ""}</li>}
+        </ul>
+        <Button variant="primary" className="mt-auto w-full justify-between rounded-lg pr-1.5" onClick={() => setOpen(true)}>
+          Check next batch <ArrowChip light className="h-8 w-8" />
+        </Button>
+      </article>
       <EnquiryModal course={c} open={open} onOpenChange={setOpen} />
     </>
   );

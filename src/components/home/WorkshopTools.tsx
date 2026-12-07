@@ -5,7 +5,6 @@ import { Check, GraduationCap, Wrench } from "lucide-react";
 import { SITE, waLink } from "@/lib/site";
 import { WhatsAppIcon } from "@/components/ui/icons";
 import { buttonVariants } from "@/components/ui/button";
-import { BorderBeam, DotGrid } from "@/components/magic/effects";
 import { cn } from "@/lib/utils";
 
 const COURSE_TRACKS = [
@@ -60,51 +59,52 @@ export default function WorkshopTools() {
   const counterMessage = `Hi ${SITE.name}, I need help with ${serviceId}.\n• Requirement: ${picked.join(", ")}\nPlease share details / estimate.`;
 
   return (
-    <section id="workshop-tools" className="wrap scroll-mt-24 pt-20">
-      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div className="max-w-2xl">
-          <p className="font-mono text-[11.5px] uppercase tracking-[0.14em] text-accent">Quick Counter Desk</p>
-          <h2 className="mt-1.5 text-[28px] leading-[1.08] md:text-[40px]">Find a course batch or message the counter in 10 seconds.</h2>
+    <section id="workshop-tools" className="scroll-mt-24 border-y border-line bg-surface py-16 md:py-20">
+      <div className="wrap">
+        <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div className="max-w-2xl">
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-accent">Quick Counter Desk</p>
+            <h2 className="mt-1.5 text-[28px] font-semibold leading-[1.08] tracking-tight text-ink md:text-[38px]">Find a course batch or message the counter in 10 seconds.</h2>
+          </div>
+
+          <LayoutGroup id="workshop-mode">
+            <div className="inline-flex w-fit rounded-lg border border-line bg-white p-1" role="tablist" aria-label="Quick desk tool">
+              {[
+                { id: "course" as const, label: "Course & Batch Finder", Icon: GraduationCap },
+                { id: "counter" as const, label: "Repair · Sales · Forms", Icon: Wrench },
+              ].map(({ id, label, Icon }) => (
+                <button
+                  key={id}
+                  role="tab"
+                  aria-selected={mode === id}
+                  onClick={() => setMode(id)}
+                  className={cn(
+                    "relative inline-flex h-9 items-center gap-2 rounded-md px-3.5 text-[13.5px] font-medium transition-colors",
+                    mode === id ? "text-white" : "text-ink/70 hover:text-ink"
+                  )}
+                >
+                  {mode === id && (
+                    <motion.span
+                      layoutId="ws-pill"
+                      className="absolute inset-0 rounded-md bg-ink"
+                      transition={{ type: "spring", bounce: 0, duration: 0.35 }}
+                    />
+                  )}
+                  <Icon className="relative h-4 w-4" />
+                  <span className="relative">{label}</span>
+                </button>
+              ))}
+            </div>
+          </LayoutGroup>
         </div>
 
-        <LayoutGroup id="workshop-mode">
-          <div className="inline-flex w-fit rounded-full bg-card p-1.5 shadow-[var(--shadow-card)] ring-1 ring-ink/[0.05]" role="tablist" aria-label="Quick desk tool">
-            {[
-              { id: "course" as const, label: "Course & Batch Finder", Icon: GraduationCap },
-              { id: "counter" as const, label: "Repair · Sales · Forms", Icon: Wrench },
-            ].map(({ id, label, Icon }) => (
-              <button
-                key={id}
-                role="tab"
-                aria-selected={mode === id}
-                onClick={() => setMode(id)}
-                className={cn(
-                  "relative inline-flex h-10 items-center gap-2 rounded-full px-4 text-[14px] font-medium transition-colors",
-                  mode === id ? "text-white" : "text-ink/70 hover:text-ink"
-                )}
-              >
-                {mode === id && (
-                  <motion.span
-                    layoutId="ws-pill"
-                    className="absolute inset-0 rounded-full bg-ink"
-                    transition={{ type: "spring", bounce: 0, duration: 0.35 }}
-                  />
-                )}
-                <Icon className="relative h-4 w-4" />
-                <span className="relative">{label}</span>
-              </button>
-            ))}
-          </div>
-        </LayoutGroup>
-      </div>
-
-      <div className="card grid gap-6 overflow-hidden p-5 ring-1 ring-ink/[0.05] md:p-8 lg:grid-cols-[1.25fr_0.95fr]">
+        <div className="grid gap-6 rounded-xl border border-line bg-white p-5 md:p-7 lg:grid-cols-[1.25fr_0.95fr]">
         {/* Left interactive controls */}
         {mode === "course" ? (
           <div className="space-y-6">
             <div>
-              <p className="text-[13.5px] font-semibold uppercase tracking-[0.06em] text-muted">1. What are you preparing for?</p>
-              <div className="mt-3 grid gap-2 sm:grid-cols-2">
+              <p className="font-mono text-[11.5px] font-semibold uppercase tracking-[0.1em] text-muted">1. What are you preparing for?</p>
+              <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
                 {COURSE_TRACKS.map((t) => {
                   const on = trackId === t.id;
                   return (
@@ -114,9 +114,9 @@ export default function WorkshopTools() {
                       onClick={() => setTrackId(t.id)}
                       aria-pressed={on}
                       className={cn(
-                        "flex flex-col rounded-2xl border p-4 text-left transition-[background-color,border-color,transform] duration-150 active:scale-[0.98]",
+                        "flex flex-col rounded-xl border p-4 text-left transition-[background-color,border-color,transform] duration-150 active:scale-[0.98]",
                         on
-                          ? "border-ink bg-ink text-white shadow-sm"
+                          ? "border-ink bg-ink text-white"
                           : "border-line bg-surface/70 text-ink hover:border-ink/25 hover:bg-surface"
                       )}
                     >
@@ -133,7 +133,7 @@ export default function WorkshopTools() {
             </div>
 
             <div>
-              <p className="text-[13.5px] font-semibold uppercase tracking-[0.06em] text-muted">2. Preferred batch timing</p>
+              <p className="font-mono text-[11.5px] font-semibold uppercase tracking-[0.1em] text-muted">2. Preferred batch timing</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {BATCH_SLOTS.map((s) => {
                   const on = slot === s;
@@ -144,8 +144,8 @@ export default function WorkshopTools() {
                       onClick={() => setSlot(s)}
                       aria-pressed={on}
                       className={cn(
-                        "h-11 rounded-full border px-4 text-[14px] font-medium transition-[background-color,border-color,transform] duration-150 active:scale-[0.97]",
-                        on ? "border-brand bg-brand text-ink" : "border-line bg-card text-ink hover:bg-surface"
+                        "h-10 rounded-xl border px-4 text-[13.5px] font-medium transition-[background-color,border-color,transform] duration-150 active:scale-[0.97]",
+                        on ? "border-brand bg-brand text-ink" : "border-line bg-card text-ink hover:border-ink/25 hover:bg-surface"
                       )}
                     >
                       {s}
@@ -158,7 +158,7 @@ export default function WorkshopTools() {
         ) : (
           <div className="space-y-6">
             <div>
-              <p className="text-[13.5px] font-semibold uppercase tracking-[0.06em] text-muted">1. Choose service</p>
+              <p className="font-mono text-[11.5px] font-semibold uppercase tracking-[0.1em] text-muted">1. Choose service</p>
               <div className="mt-3 grid gap-2 sm:grid-cols-3">
                 {SERVICE_TYPES.map((s) => {
                   const on = serviceId === s.id;
@@ -169,8 +169,8 @@ export default function WorkshopTools() {
                       onClick={() => switchService(s.id)}
                       aria-pressed={on}
                       className={cn(
-                        "h-12 rounded-2xl border px-3 text-[14px] font-medium transition-[background-color,border-color,transform] duration-150 active:scale-[0.97]",
-                        on ? "border-ink bg-ink text-white" : "border-line bg-surface/70 text-ink hover:bg-surface"
+                        "h-11 rounded-xl border px-3 text-[13.5px] font-medium transition-[background-color,border-color,transform] duration-150 active:scale-[0.97]",
+                        on ? "border-ink bg-ink text-white" : "border-line bg-surface/70 text-ink hover:border-ink/25 hover:bg-surface"
                       )}
                     >
                       {s.id}
@@ -181,7 +181,7 @@ export default function WorkshopTools() {
             </div>
 
             <div>
-              <p className="text-[13.5px] font-semibold uppercase tracking-[0.06em] text-muted">2. Tap what you need (pick one or more)</p>
+              <p className="font-mono text-[11.5px] font-semibold uppercase tracking-[0.1em] text-muted">2. Tap what you need (pick one or more)</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {activeService.options.map((item) => {
                   const on = picked.includes(item);
@@ -192,8 +192,8 @@ export default function WorkshopTools() {
                       onClick={() => togglePick(item)}
                       aria-pressed={on}
                       className={cn(
-                        "inline-flex h-11 items-center gap-1.5 rounded-full border px-4 text-[14px] font-medium transition-[background-color,border-color,transform] duration-150 active:scale-[0.97]",
-                        on ? "border-brand bg-brand text-ink" : "border-line bg-card text-ink hover:bg-surface"
+                        "inline-flex h-10 items-center gap-1.5 rounded-xl border px-3.5 text-[13.5px] font-medium transition-[background-color,border-color,transform] duration-150 active:scale-[0.97]",
+                        on ? "border-brand bg-brand text-ink" : "border-line bg-card text-ink hover:border-ink/25 hover:bg-surface"
                       )}
                     >
                       {on && <Check className="h-3.5 w-3.5" />}
@@ -204,25 +204,27 @@ export default function WorkshopTools() {
               </div>
             </div>
 
-            <p className="rounded-2xl bg-surface p-4 text-[14px] leading-relaxed text-muted">
-              Walk in at <strong className="font-medium text-ink">{SITE.street}</strong> ({SITE.hours}) — in-store pickup, onsite service & delivery available. UPI / Google Pay, Debit Card & NFC accepted.
+            <p className="rounded-xl border border-line bg-surface p-4 text-[13.5px] leading-relaxed text-muted">
+              Walk in at <strong className="font-medium text-ink">{SITE.street}</strong> ({SITE.hours}) — in-store pickup, onsite service &amp; delivery available. UPI / Google Pay, Debit Card &amp; NFC accepted.
             </p>
           </div>
         )}
 
-        {/* Right: Live Obsidian Ticket Preview with BorderBeam */}
-        <div className="relative flex flex-col justify-between overflow-hidden rounded-[24px] bg-ink p-6 text-white">
-          <BorderBeam />
-          <DotGrid className="text-white/[0.07]" />
-          <div className="relative z-10">
-            <div className="flex items-center justify-between">
+        {/* Right: Obsidian Workshop Counter Slip */}
+        <div className="flex flex-col justify-between rounded-2xl border border-ink bg-ink p-6 text-white">
+          <div>
+            <div className="flex items-center justify-between gap-2">
               <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-brand">
-                {mode === "course" ? "Course Enquiry" : "Counter Request"}
+                Wisdom Counter Slip · {mode === "course" ? "Classes" : "Desk"}
               </span>
-              <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-mono text-[11px] text-white/75">WhatsApp Ready</span>
+              <span className="rounded-md bg-white/10 px-2 py-0.5 font-mono text-[10.5px] uppercase tracking-[0.08em] text-white/80">
+                WhatsApp Ready
+              </span>
             </div>
 
-            <div className="mt-5 space-y-3 rounded-2xl bg-white/[0.06] p-4 ring-1 ring-white/10">
+            <div className="ticket-rule my-4" aria-hidden="true" />
+
+            <div className="space-y-3">
               {mode === "course" ? (
                 <>
                   <Row label="Track" value={activeTrack.id} />
@@ -237,23 +239,31 @@ export default function WorkshopTools() {
                 </>
               )}
             </div>
+
+            <div className="mt-4 rounded-xl bg-white/[0.05] p-3 ring-1 ring-white/10">
+              <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-white/50">Message preview</p>
+              <p className="mt-1 line-clamp-2 font-mono text-[11.5px] leading-relaxed text-white/80">
+                {mode === "course" ? courseMessage : counterMessage}
+              </p>
+            </div>
           </div>
 
-          <div className="relative z-10 mt-6 space-y-2.5">
+          <div className="mt-6 space-y-2.5">
             <a
               href={waLink(mode === "course" ? courseMessage : counterMessage)}
               target="_blank"
               rel="noopener"
-              className={cn(buttonVariants({ variant: "whatsapp", size: "lg" }), "w-full")}
+              className={cn(buttonVariants({ variant: "whatsapp", size: "lg" }), "w-full rounded-lg")}
             >
               <WhatsAppIcon className="h-5 w-5" />
               {mode === "course" ? "Ask fee & batch on WhatsApp" : "Send to counter on WhatsApp"}
             </a>
-            <p className="text-center text-[12.5px] text-white/60">
-              Direct WhatsApp ({SITE.whatsappDisplay}) · Or call {SITE.phone}
+            <p className="text-center font-mono text-[11.5px] text-white/60">
+              {SITE.whatsappDisplay} · Call {SITE.phone}
             </p>
           </div>
         </div>
+      </div>
       </div>
     </section>
   );

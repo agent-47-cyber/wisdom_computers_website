@@ -17,8 +17,8 @@ export default function MobileTabBar() {
   const active = (href: string) => (href === "/" ? path === "/" : path?.startsWith(href));
 
   return (
-    <nav aria-label="App" className="fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(10px,env(safe-area-inset-bottom))] lg:hidden">
-      <div className="relative mx-auto flex h-[66px] max-w-md items-stretch rounded-[26px] bg-white/90 px-1 shadow-[var(--shadow-pop)] backdrop-blur-xl">
+    <nav aria-label="App" className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 px-2 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden">
+      <div className="relative mx-auto flex h-[62px] max-w-md items-stretch">
         <Link href="/" aria-current={active("/") ? "page" : undefined} className={cn(tab, active("/") ? "text-ink" : "text-muted")}>
           <Home className="h-[22px] w-[22px]" strokeWidth={active("/") ? 2.2 : 1.7} />Home
         </Link>

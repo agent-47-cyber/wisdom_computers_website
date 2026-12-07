@@ -18,20 +18,20 @@ export default function CourseExplorer({ limit }: { limit?: number }) {
   return (
     <>
       <LayoutGroup>
-        <div className="no-scrollbar -mx-5 flex gap-1 overflow-x-auto px-5 md:mx-0 md:px-0" role="tablist" aria-label="Course type">
+        <div className="no-scrollbar mb-6 flex gap-6 overflow-x-auto border-b border-line" role="tablist" aria-label="Course type">
           {COURSE_GROUPS.map((g) => (
             <button key={g.id} role="tab" aria-selected={group === g.id} onClick={() => setGroup(g.id)}
-              className={cn("relative h-10 shrink-0 rounded-full px-4 text-[14px] transition-[color] duration-150", group === g.id ? "text-white" : "bg-card text-ink/75 shadow-[var(--shadow-card)] hover:text-ink")}>
-              {group === g.id && <motion.span layoutId="course-pill" className="absolute inset-0 rounded-full bg-ink" transition={{ type: "spring", bounce: 0, duration: 0.35 }} />}
+              className={cn("relative shrink-0 pb-3.5 text-[14.5px] font-medium transition-colors duration-150", group === g.id ? "text-ink font-semibold" : "text-muted hover:text-ink")}>
               <span className="relative">{g.label}</span>
+              {group === g.id && <motion.span layoutId="course-pill" className="absolute inset-x-0 bottom-0 h-[2px] bg-ink" transition={{ type: "spring", bounce: 0, duration: 0.35 }} />}
             </button>
           ))}
         </div>
       </LayoutGroup>
 
       {error && <p className="mt-8 text-muted">Courses could not load. Ask us on WhatsApp.</p>}
-      <motion.div layout className="mt-6 grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-        {!courses && !error && [0, 1, 2].map((i) => <div key={i} className="h-80 animate-pulse rounded-[28px] bg-card" aria-hidden="true" />)}
+      <motion.div layout className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {!courses && !error && [0, 1, 2].map((i) => <div key={i} className="h-80 animate-pulse rounded-xl border border-line bg-surface" aria-hidden="true" />)}
         <AnimatePresence initial={false} mode="popLayout">
           {list.map((c, i) => (
             <motion.div key={c.id} id={c.id} layout className="scroll-mt-24"
